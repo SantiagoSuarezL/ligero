@@ -1,0 +1,5 @@
+/target
+*.log
+.env
+
+# UNVERIFIED: cargo-deny schema and CI Action versions below are not validated locally.

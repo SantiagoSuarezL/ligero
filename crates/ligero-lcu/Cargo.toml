@@ -1,0 +1,11 @@
+[package]
+name = "ligero-lcu"
+version = "0.1.0"
+edition.workspace = true
+publish.workspace = true
+
+[lib]
+name = "ligero_lcu"
+
+[lints]
+workspace = true
