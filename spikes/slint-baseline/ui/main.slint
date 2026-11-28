@@ -1,0 +1,20 @@
+struct Champion {
+    icon: image,
+}
+
+export component MainWindow inherits Window {
+    in property <[Champion]> champions;
+    title: "Slint baseline";
+    VerticalLayout {
+        Text {
+            text: "Slint baseline - champions";
+        }
+        GridLayout {
+            for c in champions: Image {
+                source: c.icon;
+                width: 48px;
+                height: 48px;
+            }
+        }
+    }
+}

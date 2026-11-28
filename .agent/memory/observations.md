@@ -10,4 +10,5 @@ Formato de cada entrada: fecha, target/módulo, observación, hipótesis, estado
 
 ## En curso
 
-(vacío)
+- 2026-11-28, modo reemplazo: la UI oficial puede reaparecer sola al encontrarse partida (observación del usuario, no medida contando procesos). Hipótesis: el backend relanza la UX en ReadyCheck. Estado: pendiente de medición. Acción: contar procesos de UI en cada muestra con `tools/measure-memory.ps1` extendido.
+- 2026-11-28, champ select: en el primer ReadyCheck la fase volvió a `Matchmaking` antes de `ChampSelect` (causa desconocida). Hipótesis: penalización LEAVER_BUSTED o timing de aceptación. Estado: pendiente de reproducir. Acción: registrar transiciones de gameflow-phase en el siguiente spike.

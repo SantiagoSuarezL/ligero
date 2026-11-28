@@ -2,4 +2,11 @@
 *.log
 .env
 
+# Fixtures capturados localmente (pueden contener datos personales): no versionar
+/fixtures/raw/
+/fixtures/swagger/
+
+# Artefactos de build de spikes (no versionar)
+/spikes/*/target/
+
 # UNVERIFIED: cargo-deny schema and CI Action versions below are not validated locally.

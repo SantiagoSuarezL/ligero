@@ -17,6 +17,7 @@ Reglas:
 - Validar que el `pid` del lockfile siga vivo; si no, tratar como obsoleto.
 - Sondeo cada 1 s (primeros 30 s), luego 3 s, con tope. Sin credenciales válidas el estado es `Discovering`.
 - Las credenciales viven solo en memoria (`secrecy::SecretString` o equivalente), nunca en logs ni en disco.
+- **CONFIRMADO EN LOCAL (2026-11-28):** no existe endpoint de swagger; usar `GET /help` (`?format=Console`) para descubrir rutas. El puerto del lockfile cambia al reiniciar el cliente o cambiar de cuenta: releer el lockfile en cada reconexión. Los errores de negocio llegan como HTTP 500/404 con cuerpo `{"errorCode":"RPC_ERROR","message":"<CÓDIGO>"}`; mapear por el campo `message`.
 
 **Autenticación:** HTTP Basic con usuario `riot` y la contraseña obtenida. Se envía en HTTP y en el handshake del WebSocket.
 
@@ -127,6 +128,26 @@ Disconnected → Discovering → Connecting → Connected(Syncing) → Connected
 
 Un comando fuera de fase se rechaza en `ligero-core` con `CommandError::InvalidPhase` **sin** llegar a la red.
 
+### 5.3 Búsqueda y penalización (CONFIRMADO EN LOCAL 2026-11-28)
+
+`GET /lol-lobby/v2/lobby/matchmaking/search-state` devuelve:
+
+```json
+{
+  "errors": [],
+  "lowPriorityData": {
+    "bustedLeaverAccessToken": "...",
+    "penalizedSummonerIds": [],
+    "penaltyTime": 0,
+    "penaltyTimeRemaining": 0,
+    "reason": "LEAVER_BUSTED"
+  },
+  "searchState": "Searching"
+}
+```
+
+`searchState` es `Searching` o `Found`. La UI debe mostrar la penalización (`reason`, `penaltyTimeRemaining`) cuando corresponda.
+
 ## 6. Comandos y lista blanca de endpoints (`ligero-lcu::allowlist`)
 
 Toda petición que no sea `GET` debe coincidir con una entrada de la lista blanca. Cualquier otra se rechaza con `LcuError::NotAllowed` y se registra.
@@ -136,6 +157,7 @@ POST   /lol-lobby/v2/lobby
 DELETE /lol-lobby/v2/lobby
 POST   /lol-lobby/v2/lobby/matchmaking/search
 DELETE /lol-lobby/v2/lobby/matchmaking/search          [VALIDAR]
+GET    /lol-lobby/v2/lobby/matchmaking/search-state   (confirmado 2026-11-28)
 PUT    /lol-lobby/v2/lobby/members/localMember/position-preferences   [VALIDAR método]
 POST   /lol-matchmaking/v1/ready-check/accept
 POST   /lol-matchmaking/v1/ready-check/decline
@@ -145,6 +167,8 @@ POST   /riotclient/kill-ux                              (solo en modo reemplazo)
 ```
 
 **Lista negra permanente** (rechazada aun si alguien la añade a la lista blanca por error): rutas que empiecen con `/lol-store`, `/lol-purchase`, `/lol-loot`, `/lol-inventory` (escritura), `/lol-login`, `/rso-auth`, y cualquier ruta relacionada con pagos, regalos o autenticación.
+
+**Colas (CONFIRMADO EN LOCAL 2026-11-28):** las colas 830/840/850 aparecen con `isEnabled=false` y estado `PlatformDisabled`; la cola 4320 está disponible. La UI debe mostrar solo colas habilitadas y disponibles.
 
 Esta lista es también el **inventario que se declara a Riot** en el registro del producto. Cada cambio a ella requiere actualizar el registro.
 
@@ -190,6 +214,8 @@ level = "info"                    # error | warn | info | debug | trace
 
 Ejemplos de códigos: `E-CLIENT-NOT-RUNNING`, `E-AUTH-FAILED`, `E-ENDPOINT-UNAVAILABLE`, `E-INVALID-PHASE`, `E-ASSETS-OFFLINE`.
 
+**CONFIRMADO EN LOCAL (2026-11-28):** los errores de negocio llegan como HTTP 500/404 con cuerpo `{"errorCode":"RPC_ERROR","message":"<CÓDIGO>"}`. Mapear por el campo `message`.
+
 ## 10. Logging
 
 - `tracing` + `tracing-subscriber`, archivo con rotación diaria en `%LOCALAPPDATA%\ligero\logs`, conservando 7 días.
@@ -234,7 +260,7 @@ Las pruebas **no** requieren League instalado.
 ## 15. Construcción, CI y empaquetado
 
 - Rust estable (versión fijada en `rust-toolchain.toml`), edición 2021 o superior.
-- `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings`, `cargo test --workspace`, `cargo deny check` (licencias y avisos de seguridad), todo en CI (GitHub Actions, runner Windows).
+- `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings`, `cargo test --workspace` corren en CI en un job `build` con runner `windows-latest`. `cargo deny check` corre en un job `deny` separado con runner `ubuntu-latest`, usando `EmbarkStudios/cargo-deny-action@v2.1.4` (container action, solo Linux). La versión `v2.1.4` es la de la acción; la herramienta `cargo-deny` que incluye es la 0.22.1. `rust-toolchain.toml` fija la versión 1.100.1.
 - Perfil `release`: `lto = "fat"`, `codegen-units = 1`, `panic = "abort"`, `strip = true`.
 - Artefacto: `ligero.exe` único. Cero dependencias de runtime externas.
 - Versionado semántico; `CHANGELOG.md` mantenido.

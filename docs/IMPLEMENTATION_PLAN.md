@@ -24,7 +24,7 @@ F0 Spikes ─▶ F1 Conexión ─▶ F2 Estado+Mock ─▶ F3 UI base ─▶ F4 
 
 | # | Tarea | Quién |
 |---|-------|-------|
-| 0.1 | Crear workspace Cargo con las crates de `ARCHITECTURE.md` §4 (vacías, compilando), `rust-toolchain.toml`, `deny.toml`, CI en Windows. | AGENTE |
+| 0.1 | Crear workspace Cargo con las crates de `ARCHITECTURE.md` §4 (vacías, compilando), `rust-toolchain.toml`, `deny.toml`, CI en Windows. | AGENTE | ✅ Completada 2026-11-28. CI verde tras 5 correcciones; ver `OPEN_QUESTIONS.md`. |
 | 0.2 | **S1:** probar que el backend de League sigue vivo tras `kill-ux` (procedimiento en `RESEARCH_SPIKES.md`). | HUMANO |
 | 0.3 | **S2:** probar el cierre de la UI del Riot Client tras el login. | HUMANO |
 | 0.4 | **S3:** volcar el swagger de League (y del Riot Client si existe), guardarlo en `fixtures/swagger/{parche}/`. Confirmar formato de lockfile, WebSocket, y endpoints pendientes. | HUMANO + AGENTE |
@@ -47,6 +47,8 @@ F0 Spikes ─▶ F1 Conexión ─▶ F2 Estado+Mock ─▶ F3 UI base ─▶ F4 
 | S1 falla | Se continúa **solo con modo convivencia**; se reformula el mensaje del experimento (UX, no ahorro). |
 | S5 muestra que la UI nativa no ahorra frente a CEF | Se detiene o se replantea antes de invertir más. |
 | Riot indica que usar `kill-ux` o algún endpoint no es aceptable | Se retira de la lista blanca y se actualizan PRD y spec. |
+
+Actualización 2026-11-28: S1 **aprobado con advertencia** (ver `RESEARCH_SPIKES.md`): modo reemplazo viable, pero la UI oficial puede reaparecer en el ReadyCheck. Las tareas 0.2–0.5 siguen pendientes de validación local.
 
 ---
 

@@ -95,6 +95,7 @@
 | Campo desconocido o variante nueva | Se ignora o se mapea a `Unknown(String)`; se registra una advertencia una sola vez. |
 | Data Dragon no disponible | Usar caché; si no hay, mostrar marcadores de posición. |
 | UI oficial reaparece tras `kill-ux` | Se registra; en modo reemplazo se permite un único reintento y luego se degrada a convivencia. |
+| UI oficial reaparece en el ReadyCheck (modo reemplazo) | **CONFIRMADO EN LOCAL 2026-11-28:** puede reaparecer al encontrarse partida. Registrar y degradar a convivencia si se repite. |
 
 ## 8. Decisiones de arquitectura (ADR resumidos)
 

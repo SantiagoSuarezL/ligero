@@ -36,8 +36,10 @@ ligero/ (workspace root)
 │   ├── ligero-app/        # binario: main, logging, runtime, cableado
 │   ├── ligero-mock/       # servidor LCU simulado (axum) + escenarios
 │   └── ligero-bench/      # muestreo de memoria/CPU y reportes
-├── ligero-{core,lcu,assets,platform,ui,app,mock,bench}/  # (duplicado en raíz, a consolidar)
+├── spikes/
+│   └── slint-baseline/   # prototipo de medición (excluido del workspace)
 ├── docs/
+├── tools/
 ├── .agent/memory/
 ├── Cargo.toml (workspace)
 ├── rust-toolchain.toml
@@ -45,7 +47,7 @@ ligero/ (workspace root)
 └── .github/workflows/ci.yml
 ```
 
-**Configuración tooling:** `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings`, `cargo test --workspace`, `cargo deny check` (CI en GitHub Actions, runner Windows).
+**Configuración tooling:** `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings`, `cargo test --workspace` (CI job `build`, runner Windows); `cargo deny check` en job `deny` (runner Ubuntu, `EmbarkStudios/cargo-deny-action@v2.1.4`).
 
 **Suite de tests:** pendiente de ejecución local (Rust/Cargo no disponible en el entorno; ver OPEN_QUESTIONS.md).
 

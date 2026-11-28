@@ -8,7 +8,7 @@
 
 ## Fases
 
-- [ ] **Fase 0** — Cimientos y spikes
+- [~] **Fase 0** — Cimientos y spikes (0.1 completada; S1 aprobado con advertencia)
 - [ ] **Fase 1** — Conexión al cliente
 - [ ] **Fase 2** — Dominio, Store y servidor simulado (paralelizable con Fase 1)
 - [ ] **Fase 3** — UI base y primera medición
@@ -20,5 +20,5 @@
 ## Pendientes Críticos Detectados
 
 - (vacío al arrancar — se agrega acá cualquier deuda técnica o decisión de arquitectura pendiente que no sea parte del plan original)
-- Duplicación de crates en raíz y en `crates/` (a consolidar). (Ref: OPEN_QUESTIONS)
-- Rust/Cargo no disponible localmente; validación diferida a CI. (Ref: OPEN_QUESTIONS 2026-11-28)
+- S1 aprobado con advertencia: la UI oficial puede reaparecer en ReadyCheck; modo reemplazo requiere degradación a convivencia. (Ref: RESEARCH_SPIKES.md)
+- Rust instalado localmente (1.100.1); validación local posible. (Ref: rust-toolchain.toml)

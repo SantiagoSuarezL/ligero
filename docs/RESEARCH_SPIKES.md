@@ -17,7 +17,7 @@
 
 | # | Pregunta | Respuesta | Confianza | Acción |
 |---|----------|-----------|-----------|--------|
-| S1 | ¿Sobrevive el backend de League si se cierra su UI? | Probablemente sí | Media-alta | Validar localmente |
+| S1 | ¿Sobrevive el backend de League si se cierra su UI? | Sí (aprobado con advertencia) | Alta (validado localmente 2026-11-28) | Validado |
 | S2 | ¿Se puede cerrar la UI del Riot Client tras el login? | No confirmado | Baja | Validar; no bloquea el proyecto |
 | S3 | ¿Qué endpoints cubren lobby, cola y champ select? | Identificados (ver tabla) | Media | Validar contra swagger real |
 | S4 | ¿Cuál es la memoria base del cliente oficial? | No hay cifra pública reciente | — | Medir localmente (protocolo abajo) |
@@ -69,6 +69,17 @@ Recomendación de seguridad: usar una cuenta secundaria y colas contra bots.
 
 **Si falla:** el modo "reemplazo total" se descarta y Ligero opera en modo **convivencia** (UI oficial abierta, nuestra UI como segunda ventana). El ahorro de memoria desaparece y el proyecto pasa a ser una demostración de UX.
 
+**Resultados confirmados en local (CONFIRMADO EN LOCAL, 2026-11-28, Windows 11 Home build 10.0.26300):**
+
+- S1a: `POST /riotclient/kill-ux` → 204 y `POST /riotclient/launch-ux` → 204, repetidos. El backend sigue respondiendo sin UI. (UNVERIFIED: si el backend relanza la UI automáticamente; observación del usuario: la UI oficial se reabrió sola al encontrarse partida en el primer ReadyCheck.)
+- S1b: lobby creado por API con cola 4320 (`POST /lol-lobby/v2/lobby` con `{"queueId":4320}` → 200). `kill-ux` no destruyó el lobby. `POST /lol-lobby/v2/lobby/matchmaking/search` → 204 sin UI. La fase pasó `Matchmaking` → `ReadyCheck` → `ChampSelect` (405 s, incluida una penalización LEAVER_BUSTED de 300 s). `POST /lol-matchmaking/v1/ready-check/accept` → 204. `DELETE /lol-lobby/v2/lobby` → 204.
+- NO MEDIDO: la UI oficial se reabrió sola al encontrarse partida. Pendiente de medir contando procesos de UI en cada muestra. En el primer ReadyCheck la fase volvió a `Matchmaking` antes de `ChampSelect` (causa desconocida).
+- `search-state`: `GET /lol-lobby/v2/lobby/matchmaking/search-state` devuelve `{errors, lowPriorityData{bustedLeaverAccessToken, penalizedSummonerIds[], penaltyTime, penaltyTimeRemaining, reason}, searchState: Searching|Found}`. La UI debe mostrar la penalización.
+- Colas 830/840/850: `isEnabled=false`, `PlatformDisabled`; 4320 disponible. Mostrar solo colas habilitadas y `Available`.
+- Esquema: no hay swagger; se usa `GET /help` (`?format=Console`). El puerto del lockfile cambia al reiniciar o cambiar de cuenta: releer. Errores de negocio llegan como HTTP 500/404 con `{"errorCode":"RPC_ERROR","message":"<CÓDIGO>"}`: mapear por `message`.
+
+**Veredicto:** S1 **APROBADO CON ADVERTENCIA** (modo reemplazo viable, pero la UI oficial puede reaparecer en el ReadyCheck).
+
 ---
 
 ## S2 — ¿Se puede cerrar la UI del Riot Client tras el login?
@@ -81,6 +92,8 @@ Recomendación de seguridad: usar una cuenta secundaria y colas contra bots.
 1. Con League en ejecución y el backend respondiendo, terminar `RiotClientUx.exe` (probar primero el endpoint oficial si existe en el swagger del Riot Client).
 2. Comprobar: ¿sigue respondiendo la API de League? ¿Funciona el chat? ¿Se puede lanzar la partida?
 3. Anotar si el proceso reaparece.
+
+**Resultados preliminares (PRELIMINAR, 2026-11-28, Windows 11 Home build 10.0.26300, 15,6 GB RAM, RTX 5060 + Intel UHD):** con League abierto, `RiotClientUx` no estaba corriendo; faltan condiciones de inicio para reproducir el escenario. Pendiente de reintentar.
 
 **Login:** Ligero **no maneja credenciales**. El usuario inicia sesión en el Riot Client oficial. (Existe un endpoint de autenticación en el Riot Client que la comunidad usa en scripts, pero está fuera de alcance por seguridad y política.)
 
@@ -149,6 +162,8 @@ Valores adicionales observados: `CheckedIntoTournament`, `FailedToLaunch`, `Reco
 - **Reporte:** mediana y máximo por escenario, y **dos totales**: (A) solo UI oficial de League vs UI de Ligero; (B) sistema completo (incluye backends y Riot Client UI en ambos).
 - **Regla de honestidad:** publicar siempre A y B, y la lista de funciones que Ligero **no** tiene.
 
+**Resultados preliminares (PRELIMINAR, 2026-11-28, Windows 11 Home build 10.0.26300, 15,6 GB RAM, RTX 5060 + Intel UHD, ambas apps en la RTX 5060):** UI de League ~399 MB (1 `LeagueClientUx` + 6 `LeagueClientUxRender`); backend de League ~1056 MB; backend del Riot Client ~352 MB. Medición con `tools/measure-memory.ps1`. Cifras sujetas a revisión con el protocolo completo (E1/E2).
+
 ---
 
 ## S5 — Línea base de ventana vacía (añadido por el orquestador)
@@ -158,6 +173,8 @@ Valores adicionales observados: `CheckedIntoTournament`, `FailedToLaunch`, `Reco
 **Tarea:** construir dos prototipos mínimos (Slint y GPUI): una ventana con una cuadrícula de ~170 iconos de campeones cargados desde Data Dragon. Medir Private Working Set tras 60 s en reposo y durante desplazamiento.
 
 **Criterio de decisión:** si la diferencia entre ambos es <15 %, se queda **Slint** (menor riesgo por estabilidad y documentación). Si GPUI es claramente mejor y funciona estable en Windows, se reabre la decisión con un ADR.
+
+**Resultados preliminares (PRELIMINAR, 2026-11-28, Windows 11 Home build 10.0.26300, 15,6 GB RAM, RTX 5060 + Intel UHD, ambas apps en la RTX 5060):** prototipo Slint en `release`, caché llena, 3 pasadas de 12 muestras tras 60 s de calentamiento: 78,5 / 78,7 / 78,9 MB, mediana 78,7 MB. Con caché vacía fue ~89 MB. Pendiente de comparar con GPUI (S5 no completado). Medición con `tools/measure-memory.ps1`.
 
 ---
 
