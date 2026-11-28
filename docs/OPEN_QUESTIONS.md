@@ -19,4 +19,4 @@
   2. Revisar manualmente el esquema contra la documentación vigente de cargo-deny antes de hacer push.
 - **Recomendación:** Validar en CI (opción 1) y corregir si falla; no se instala nada localmente sin autorización.
 
-Actualización: se reemplazó `cargo install cargo-deny` por `EmbarkStudios/cargo-deny-action@v2.1.4`. La versión `v2.1.4` fue verificada por el usuario como la de la **acción** (EmbarkStudios/cargo-deny-action); la versión `0.22.2`/`0.22.1` corresponde a la herramienta `cargo-deny` que la acción incluye, no a la acción misma. `actions/checkout@v4` se mantiene sin versión exacta confirmada (UNVERIFIED).
+Actualización: se reemplazó `cargo install cargo-deny` por `EmbarkStudios/cargo-deny-action@v2.1.4` en un job separado `deny` con runner `ubuntu-latest`, porque la acción es un container action solo soportada en Linux. La versión `v2.1.4` fue verificada por el usuario como la de la **acción**; la versión `0.22.2`/`0.22.1` corresponde a la herramienta `cargo-deny` que la acción incluye, no a la acción misma. `actions/checkout@v4` se mantiene sin versión exacta confirmada (UNVERIFIED).

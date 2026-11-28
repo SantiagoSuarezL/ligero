@@ -21,5 +21,11 @@ jobs:
         run: cargo clippy --all-targets -- -D warnings
       - name: cargo test
         run: cargo test --workspace
+
+  deny:
+    runs-on: ubuntu-latest
+    steps:
+      # UNVERIFIED: actions/checkout exact version not confirmed; pinned to v4.
+      - uses: actions/checkout@v4
       - name: cargo deny
         uses: EmbarkStudios/cargo-deny-action@v2.1.4
